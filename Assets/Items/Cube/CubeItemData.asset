@@ -14,5 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Cube
   prefab: {fileID: 4617128699615715825, guid: 00764d5da77434bc29aae74ab8847364, type: 3}
-  uiIcon: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
-  maxStackSize: 2
+  itemSprite: {fileID: 21300000, guid: 9e9691ca769c44abb9ef09986da254fe, type: 3}
+  grid:
+    width: 3
+    height: 3
+    cellValues: 010000000000000000
+    cellHasValue: 010101010000010000
+  maxStackSize: 1

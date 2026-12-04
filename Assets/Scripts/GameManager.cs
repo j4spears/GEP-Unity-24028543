@@ -1,18 +1,21 @@
 using UnityEngine;
 
 
+
 public class GameManager : MonoBehaviour
 {
+
     public GameState CurrentGameState;
 
     #region States
 
     public GameplayState GameplayState;
     public PauseState PauseState;
-
     public InventoryState InventoryState;
 
     #endregion
+
+    [SerializeField] public GameObject inventoryPanel;
 
     private void Awake()
     {

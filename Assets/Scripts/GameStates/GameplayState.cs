@@ -6,16 +6,16 @@ public class GameplayState : GameState
 
     public override void EnterState()
     {
-        Time.timeScale = 1.0f;
+        base.EnterState();
     }
 
     public override void FrameUpdate()
     {
-        if(Input.GetKeyDown(KeyCode.Return))
+        if(Input.GetKeyDown(KeyCode.P))
         {
             GameManager.ChangeState(GameManager.PauseState);
         }
-        else if(Input.GetKeyDown(KeyCode.E))
+        else if(Input.GetKeyDown(KeyCode.Tab))
         {
             GameManager.ChangeState(GameManager.InventoryState);
         }

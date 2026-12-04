@@ -9,14 +9,15 @@ public class ItemData : ScriptableObject
 
     public GameObject prefab;
 
-    public Sprite uiIcon;
+    public Sprite itemSprite;
 
-    public Grid<bool?> grid = new Grid<bool?>(3, 3)
+    public ItemShapeGrid grid = new ItemShapeGrid()
     {
-        { true, true, true },
-        { true, null, null },
-        { true, null, null }
+        { true, false, false },
+        { false, null, null },
+        { false, null, null }
     };
 
     public int maxStackSize;
+
 }

@@ -11,7 +11,7 @@ public class PauseState : GameState
 
     public override void FrameUpdate()
     {
-        if(Input.GetKeyDown(KeyCode.Return))
+        if(Input.GetKeyDown(KeyCode.P))
         {
             GameManager.ChangeState(GameManager.GameplayState);
         }

@@ -1,5 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System;
+
 
 public class Inventory : MonoBehaviour
 {
@@ -9,7 +11,6 @@ public class Inventory : MonoBehaviour
     public void AddToInventoryList(InventoryItem item)
     {
         items.Add(item);
-        debugPrintGrid(inventoryGrid);
     }
 
     public void RemoveFromInventoryList(InventoryItem item)
@@ -37,14 +38,16 @@ public class Inventory : MonoBehaviour
                 {
                     Grid<bool?> rotatedItemGrid = itemData.grid.GetGridRotated(n);
 
-                    //Take sample of the Inventory grid, with the same dimensions as the item shape
+                    //Take sample of the Inventory grid, starting from current cell, with the same dimensions as the item shape
                     Grid<InventoryItem> inventorySample = TakeInventorySample(x, y, rotatedItemGrid.GetLength(0), rotatedItemGrid.GetLength(1));
 
                     //Compare the sample grid with the item grid, to check for eligibility of placement 
                     if (inventorySample.CompareGrid(rotatedItemGrid))
                     {
+                        item.SetRotation(n);
                         AddToInventoryGrid(item, rotatedItemGrid, x, y);
                         AddToInventoryList(item);
+                        
                         return true;
                     }
                 }
@@ -58,26 +61,31 @@ public class Inventory : MonoBehaviour
 
     public void AddToInventoryGrid(InventoryItem item, Grid<bool?> itemGridShape, int startX, int startY)
     {
-        //Place the item in the grid, setting the Inventory grid values to true where the item is placed
+        //Place the item in the grid, setting the Inventory grid values to the item where the item is placed
 
         for (int y = 0; y < itemGridShape.GetLength(1); y++)
         {
             for (int x = 0; x < itemGridShape.GetLength(0); x++)
             {
-                //Check if the item grid shape has a true value at this position
+                //Check if the item grid shape has a value (sits on) this position
+                
                 if (itemGridShape[x, y] != null)
                 {
-                    //Check if the position of the true value is within the bounds of the inventory grid
-                    if (startX + x < inventoryGrid.GetLength(0) && startY + y < inventoryGrid.GetLength(1))
+                    if(itemGridShape[x, y] == true)
                     {
-                        //Set the inventory grid value to true at this position
-                        inventoryGrid[startX + x, startY + y] = item;
-                    }  
+                        item.SetAnchor(startX + x, startY + y);
+                    }
+
+                    inventoryGrid[startX + x, startY + y] = item;
                 }
             }
         }
     }
 
+    public void PlaceItemInCell(InventoryItem item, int x, int y)
+    {
+        inventoryGrid[x,y] = item;
+    }
 
     public Grid<InventoryItem> TakeInventorySample(int startX, int startY, int sampleWidth, int sampleHeight)
     {
@@ -92,7 +100,7 @@ public class Inventory : MonoBehaviour
 
                 //Check if the sample grid is out of bounds of the inventory grid
                 if (startX + x >= inventoryGrid.GetLength(0) || startY + y >= inventoryGrid.GetLength(1))
-                {
+                {   
                     //create a sample grid that is either 1 or 2 cells wide, depending on the position of the sample grid in the inventory grid
                     int newWidth = Mathf.Min(3, inventoryGrid.GetLength(0) - startX);
                     int newHeight = Mathf.Min(3, inventoryGrid.GetLength(1) - startY);
@@ -109,6 +117,25 @@ public class Inventory : MonoBehaviour
         return sampleGrid;
     }
 
+    public void RemoveFromInventoryGrid(InventoryItem item)
+    {
+        if (item.GetCurrentStackSize() > 1) 
+        {
+            item.DecrementStackSize();
+            return;
+        }
+
+        for (int y = 0; y < inventoryGrid.GetLength(1); y++)
+        {
+            for (int x = 0; x < inventoryGrid.GetLength(0); x++)
+            {
+                if (inventoryGrid[x, y] == item)
+                {
+                    inventoryGrid[x, y] = null;
+                }
+            }
+        }
+    }
 
     #region AutoStacking
     public bool AttemptAutoStack(InventoryItem item)

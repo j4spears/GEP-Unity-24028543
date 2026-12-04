@@ -3,17 +3,24 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 
+[System.Serializable]
 public class Grid<Type> : IEnumerable<Type>
 {
-    private Type[,] cells;
-    private int nextRow = 0;
+[System.NonSerialized] protected Type[,] cells;
+    [System.NonSerialized] protected int nextRow = 0;
 
     public int Width => cells.GetLength(0);
     public int Height => cells.GetLength(1);
 
     public Grid(int width, int height)
     {
+        Initialize(width, height);
+    }
+
+    protected void Initialize(int width, int height)
+    {
         cells = new Type[width, height];
+        nextRow = 0;
     }
 
     public Type this[int x, int y]
@@ -91,7 +98,7 @@ public class Grid<Type> : IEnumerable<Type>
 
     public bool CompareGrid<TOther>(Grid<TOther> otherGrid)
     {
-        //NOTE: CompareGrid does not compare if the grid is identical but if it can fit onto this grid
+        //NOTE: CompareGrid does not compare if the other grid is identical but if it can fit onto this grid
 
         //Check if the other grid is larger than me
         if (otherGrid.GetLength(0) > this.GetLength(0) || otherGrid.GetLength(1) > this.GetLength(1))
