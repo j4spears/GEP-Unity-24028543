@@ -617,9 +617,6 @@ GameObject:
   m_Component:
   - component: {fileID: 442707283}
   - component: {fileID: 442707285}
-  - component: {fileID: 442707288}
-  - component: {fileID: 442707287}
-  - component: {fileID: 442707286}
   m_Layer: 5
   m_Name: InventoryGrid
   m_TagString: Untagged
@@ -670,60 +667,6 @@ MonoBehaviour:
   m_Spacing: {x: 0, y: 0}
   m_Constraint: 2
   m_ConstraintCount: 10
---- !u!114 &442707286
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 442707282}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0dbdf8fe5bd164a53aa173ff044b9a58, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventoryView
-  inventory: {fileID: 640946161}
-  canvasGridCellPrefab: {fileID: 8038801233049196990, guid: 8188517dfd99a4150b0af217ceb28608, type: 3}
-  inventoryItemImagePrefab: {fileID: -4348539869187395045, guid: baabe0a55d4de423bbc7b23d87936c82, type: 3}
-  gameManager: {fileID: 1524904009}
---- !u!114 &442707287
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 442707282}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.392}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!222 &442707288
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 442707282}
-  m_CullTransparentMesh: 1
 --- !u!1001 &453191026
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1081,7 +1024,7 @@ PrefabInstance:
     - target: {fileID: -1397101856830814697, guid: 4386844c6ea6d4af7993b687cf9f7b7a, type: 3}
       propertyPath: inventoryView
       value: 
-      objectReference: {fileID: 442707286}
+      objectReference: {fileID: 0}
     - target: {fileID: 688876048330686461, guid: 4386844c6ea6d4af7993b687cf9f7b7a, type: 3}
       propertyPath: m_Name
       value: Chest
@@ -2018,6 +1961,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1333167225}
+  - component: {fileID: 1333167228}
+  - component: {fileID: 1333167227}
+  - component: {fileID: 1333167226}
   m_Layer: 5
   m_Name: InventoryPanel
   m_TagString: Untagged
@@ -2047,6 +1993,60 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1333167226
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1333167224}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.392}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1333167227
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1333167224}
+  m_CullTransparentMesh: 1
+--- !u!114 &1333167228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1333167224}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0dbdf8fe5bd164a53aa173ff044b9a58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InventoryView
+  inventory: {fileID: 640946161}
+  canvasGridCellPrefab: {fileID: 8038801233049196990, guid: 8188517dfd99a4150b0af217ceb28608, type: 3}
+  inventoryItemImagePrefab: {fileID: -4348539869187395045, guid: baabe0a55d4de423bbc7b23d87936c82, type: 3}
+  gameManager: {fileID: 1524904009}
 --- !u!1001 &1402827283
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2212,7 +2212,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c9889b19d48841aba5c23497510b062, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  inventoryPanel: {fileID: 442707282}
+  inventoryPanel: {fileID: 1333167224}
 --- !u!4 &1524904010
 Transform:
   m_ObjectHideFlags: 0

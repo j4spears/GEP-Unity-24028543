@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using System;
 
-
+[DefaultExecutionOrder(-100)]
 public class Inventory : MonoBehaviour
 {
     [SerializeField] int inventoryWidth = 10;
