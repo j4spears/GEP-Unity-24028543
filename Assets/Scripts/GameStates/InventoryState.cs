@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using System.Collections;
 public class InventoryState : GameState
 {
     public InventoryState(GameManager GameManager):base(GameManager){}
@@ -16,7 +16,7 @@ public class InventoryState : GameState
         {
             GameManager.ChangeState(GameManager.PauseState);
         }
-        else if(Input.GetKeyDown(KeyCode.Tab))
+        else if(Input.GetKeyDown(KeyCode.Tab) && GameManager.inventoryPanel.GetComponent<InventoryView>().grabbedItem == null)
         {
             GameManager.ChangeState(GameManager.GameplayState);
         }
@@ -32,4 +32,5 @@ public class InventoryState : GameState
         GameManager.inventoryPanel.SetActive(false);
         base.ExitState();
     }
+
 }

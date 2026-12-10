@@ -1,29 +1,39 @@
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
+using System.Collections;
 
 public class InventoryView : MonoBehaviour
 {
     [SerializeField] private Inventory inventory;
     [SerializeField] private CanvasGridCell canvasGridCellPrefab;
     [SerializeField] private InventoryItemImage inventoryItemImagePrefab;
+    [SerializeField] private GameManager gameManager;
 
     private Grid<CanvasGridCell> gridCells;
+    private Grid<CanvasGridCell> chestGridCells;
+
     private Vector2Int selectedCell = new Vector2Int(0, 0);
    
-    private InventoryItem grabbedItem;
+    public InventoryItem grabbedItem;
     private InventoryItemImage grabbedItemImage;
     private List<InventoryItemImage> itemImages = new List<InventoryItemImage>();
 
     private GameObject inventoryGrid;
+    private GameObject chestGrid;
     private GameObject itemLayer;
     private GridLayoutGroup gridLayoutGroup;
+    private GridLayoutGroup chestGridLayoutGroup;
+
+    private bool isChestOpen = false; 
 
     private void Awake()
     {
         inventoryGrid = transform.Find("InventoryGrid").gameObject;
+        chestGrid = transform.Find("ChestGrid").gameObject;
         itemLayer = transform.Find("ItemLayer").gameObject;
         gridLayoutGroup = inventoryGrid.GetComponent<GridLayoutGroup>();
+        chestGridLayoutGroup = chestGrid.GetComponent<GridLayoutGroup>();
         
         //Create gridCells
         int width = inventory.inventoryGrid.Width;
@@ -38,16 +48,51 @@ public class InventoryView : MonoBehaviour
                 CanvasGridCell cell = Instantiate(canvasGridCellPrefab, inventoryGrid.transform);
 
                 gridCells[x, y] = cell;
+                RectTransform rectTransform = cell.GetComponent<RectTransform>();
+                rectTransform.pivot = new Vector2(0, 1);
             }
         }
+
+        
+        SetSelectedCell();
     }
 
     private void OnEnable()
     {
         SetOccupiedCells();
+        SetHighlightedCells();
         AddNewItemImages();
+
+        print(isChestOpen);
     }
 
+    private void OnDisable()
+    {
+        if (grabbedItem != null)
+        {
+            DropItem();
+        }
+
+        if (isChestOpen)
+        {
+            foreach (CanvasGridCell cell in chestGridCells)
+            {
+                Destroy(cell.gameObject);
+            }
+            
+            isChestOpen = false;
+        }
+    }
+
+    void Start()
+    {
+        StartCoroutine(CloseInventoryOnStart());
+    }
+    IEnumerator CloseInventoryOnStart()
+    {
+        yield return 0;
+        gameManager.ChangeState(gameManager.GameplayState);
+    }
    
     private void Update()
     {
@@ -103,6 +148,11 @@ public class InventoryView : MonoBehaviour
                 selectedCell.x = Mathf.Min(inventory.inventoryGrid.Width - 1, selectedCell.x + 1);
                 SetSelectedCell();
             }
+        }
+
+        if(isChestOpen && Input.GetKeyDown(KeyCode.F))
+        {
+            gameManager.ChangeState(gameManager.GameplayState);
         }
     }
 
@@ -200,11 +250,15 @@ public class InventoryView : MonoBehaviour
 
     private void RotateGrabbedItem(int direction)
     {
+        int newRotation = (((grabbedItem.GetRotation() + direction) % 4) + 4) % 4;
+
+        if (!RotateAvailabilityHighlighting(newRotation)){return;}
+
         grabbedItemImage.GetComponent<RectTransform>().Rotate(0, 0, 90 * direction);
 
         UpdateAnchorBeforeRotation(direction);
-        grabbedItem.SetRotation(grabbedItem.GetRotation() + direction);
-        RotateAvailabilityHighlighting();
+        grabbedItem.SetRotation(newRotation);
+        MoveImageAfterRotation(newRotation, direction);
     }
 
     private void UpdateAnchorBeforeRotation(int rotationDirection) 
@@ -254,6 +308,40 @@ public class InventoryView : MonoBehaviour
         return topLeft;
     }
 
+    private void MoveImageAfterRotation(int rotation, int direction)
+    {
+        float width = grabbedItem.GetItemData().grid.Width * gridLayoutGroup.cellSize.x;
+        float height = grabbedItem.GetItemData().grid.Height * gridLayoutGroup.cellSize.x;
+
+        if(direction == -1)
+        {
+            switch(rotation)
+            {
+                case 0: grabbedItemImage.transform.position += new Vector3(0, width, 0);
+                break;
+                case 1: grabbedItemImage.transform.position += new Vector3(-width, height - width, 0);
+                break;
+                case 2: grabbedItemImage.transform.position += new Vector3(width - height, -height, 0);
+                break;
+                case 3: grabbedItemImage.transform.position += new Vector3(height, 0, 0);
+                break;
+            }
+        }
+        else
+        {
+            switch(rotation)
+            {
+                case 0: grabbedItemImage.transform.position += new Vector3(-height, 0, 0);
+                break;
+                case 1: grabbedItemImage.transform.position += new Vector3(0, -width, 0);
+                break;
+                case 2: grabbedItemImage.transform.position += new Vector3(width, width - height, 0);
+                break;
+                case 3: grabbedItemImage.transform.position += new Vector3(height - width, height, 0);
+                break;
+            }
+        }
+    }
 
 #endregion
 
@@ -292,6 +380,7 @@ public class InventoryView : MonoBehaviour
 
         grabbedItem = null;
         SetOccupiedCells();
+        SetSelectedCell();
     }
 
     private void DropItem()
@@ -348,8 +437,6 @@ public class InventoryView : MonoBehaviour
     private void SetHighlightedCells() //highlighting all other cells that selectedItem occupies
     {
         InventoryItem selectedItem = inventory.inventoryGrid[selectedCell.x, selectedCell.y];
-
-        
 
         for (int x = 0; x < inventory.inventoryGrid.Width; x++)
         {
@@ -416,13 +503,27 @@ public class InventoryView : MonoBehaviour
         }
     }
 
-    private void RotateAvailabilityHighlighting() 
+    private bool RotateAvailabilityHighlighting(int rotation) 
     {
-        //get desired rotation
-        int rotation = grabbedItem.GetRotation();
-
         //get item grid rotated to desired rotation
         Grid<bool?> rotated_availability_grid = grabbedItem.GetItemData().grid.GetGridRotated(rotation); 
+
+        //check if the rotated item fits within the inventory grid
+        for (int x = 0; x < rotated_availability_grid.Width; x++)  
+        {
+            for (int y = 0; y < rotated_availability_grid.Height; y++)
+            {
+                if (rotated_availability_grid[x, y] == null){continue;}
+
+                int grid_x = GetTopLeft(grabbedItem).x + x;
+                int grid_y = GetTopLeft(grabbedItem).y + y;
+
+                if (grid_x < 0 || grid_x >= inventory.inventoryGrid.Width || grid_y < 0 || grid_y >= inventory.inventoryGrid.Height)
+                {
+                    return false;
+                }
+            }
+        }
 
         //clear all availability highlighting
         for (int x = 0; x < inventory.inventoryGrid.Width; x++) 
@@ -455,6 +556,8 @@ public class InventoryView : MonoBehaviour
  
             }
         }
+
+        return true;
     }
 
 #endregion
@@ -500,33 +603,65 @@ public class InventoryView : MonoBehaviour
         itemImages.Add(itemImage);
 
         RectTransform itemImageRectTransform = itemImage.GetComponent<RectTransform>();
+        itemImageRectTransform.pivot = new Vector2(0, 1);
         Vector2 cellPosition = gridCells[x, y].GetComponent<RectTransform>().anchoredPosition;
-
         //Rotate the item image based on the item's rotation value
         itemImageRectTransform.rotation = Quaternion.Euler(0, 0, 90 * item.GetRotation());
+
+        //set rect size of item imgage based on wifth and height of item grid multiplied by cell size
+        itemImageRectTransform.sizeDelta = new Vector2(item.GetItemData().grid.Width * gridLayoutGroup.cellSize.x, item.GetItemData().grid.Height * gridLayoutGroup.cellSize.y);
 
         //Adjust the position of the item image based on its rotation
         switch (item.GetRotation())
         {
             case 1:
-                cellPosition.y += itemImageRectTransform.sizeDelta.y - gridLayoutGroup.cellSize.y;
+                cellPosition.y += 100 * item.GetItemData().grid.Height - gridLayoutGroup.cellSize.y;
                 break;
             case 2:
-                cellPosition.x -= itemImageRectTransform.sizeDelta.x - gridLayoutGroup.cellSize.x;
-                cellPosition.y += itemImageRectTransform.sizeDelta.y - gridLayoutGroup.cellSize.y;
+                cellPosition.x -= 100 * item.GetItemData().grid.Width - gridLayoutGroup.cellSize.x;
+                cellPosition.y += 100 * item.GetItemData().grid.Height - gridLayoutGroup.cellSize.y;
                 break;
             case 3:
-                cellPosition.x -= itemImageRectTransform.sizeDelta.x - gridLayoutGroup.cellSize.x;
+                cellPosition.x -= 100 * item.GetItemData().grid.Width - gridLayoutGroup.cellSize.x;
                 break;
                 
         }
 
         // Adjust the position of the item image to be centered in the cell
-        cellPosition.x += gridLayoutGroup.cellSize.x * 0.5f; 
-        cellPosition.y -= gridLayoutGroup.cellSize.y * 0.5f; 
+        cellPosition.x -= gridLayoutGroup.cellSize.x * 0.5f; 
+        cellPosition.y += gridLayoutGroup.cellSize.y * 0.5f; 
 
         itemImageRectTransform.anchoredPosition = cellPosition;
     }
+
+#endregion
+
+#region Chests
+
+    public void OpenChest(Inventory chestContents)
+    {
+        isChestOpen = true;
+
+        //Create gridCells
+        int width = chestContents.inventoryGrid.Width;
+        int height = chestContents.inventoryGrid.Height;
+
+        chestGridCells = new Grid<CanvasGridCell>(width, height);
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                CanvasGridCell cell = Instantiate(canvasGridCellPrefab, chestGrid.transform);
+
+                chestGridCells[x, y] = cell;
+                RectTransform rectTransform = cell.GetComponent<RectTransform>();
+                rectTransform.pivot = new Vector2(0, 1);
+            }
+        }
+    }
+
+
 
 #endregion
 

@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEditor;
 
@@ -6,6 +7,8 @@ public class ItemDataEditor : Editor
 {
     public override void OnInspectorGUI()
     {
+        serializedObject.Update();
+
         ItemData itemData = (ItemData)target;
 
         // Draw the normal ItemData fields, excluding the grid
@@ -45,7 +48,6 @@ public class ItemDataEditor : Editor
             grid = newGrid;
         }
 
-
         // Draw the grid
         for (int y = 0; y < grid.Height; y++)
         {
@@ -55,7 +57,7 @@ public class ItemDataEditor : Editor
             {
                 bool? cell = grid[x, y];
 
-                //Choose colour based on cell's value
+                // Choose colour based on cell's value
                 if (cell == true)
                 {
                     GUI.backgroundColor = Color.green;
@@ -91,6 +93,8 @@ public class ItemDataEditor : Editor
         }
 
         GUI.backgroundColor = Color.white;
+
+        serializedObject.ApplyModifiedProperties();
 
         // Tell Unity that the asset has changed
         if (GUI.changed)

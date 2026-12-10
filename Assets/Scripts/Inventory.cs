@@ -5,9 +5,18 @@ using System;
 
 public class Inventory : MonoBehaviour
 {
+    [SerializeField] int inventoryWidth = 10;
+    [SerializeField] int inventoryHeight = 10;
+    [SerializeField] bool isContainer = false;
+
+    [SerializeField] InventoryItem[] startingItems;
     public List<InventoryItem> items = new List<InventoryItem>();
-    public Grid<InventoryItem> inventoryGrid = new Grid<InventoryItem>(10, 10);
- 
+    public Grid<InventoryItem> inventoryGrid;
+    
+    private void Awake()
+    {
+        inventoryGrid = new Grid<InventoryItem>(inventoryWidth, inventoryHeight);
+    }
     public void AddToInventoryList(InventoryItem item)
     {
         items.Add(item);

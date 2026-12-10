@@ -23,7 +23,7 @@ public class GameManager : MonoBehaviour
         PauseState = new PauseState(this);
         InventoryState = new InventoryState(this);
 
-        CurrentGameState = GameplayState;
+        CurrentGameState = InventoryState;
         CurrentGameState.EnterState();
     }
 
