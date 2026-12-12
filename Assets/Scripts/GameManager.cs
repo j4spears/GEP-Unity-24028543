@@ -1,9 +1,11 @@
 using UnityEngine;
-
+using UnityEngine.InputSystem;
 
 
 public class GameManager : MonoBehaviour
 {
+
+    [SerializeField] public InputActionReference InventoryAction;
 
     public GameState CurrentGameState;
 

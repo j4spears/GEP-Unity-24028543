@@ -2,6 +2,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
 using System.Collections;
+using UnityEngine.InputSystem;
+
 
 public class InventoryView : MonoBehaviour
 {
@@ -9,6 +11,19 @@ public class InventoryView : MonoBehaviour
     [SerializeField] private CanvasGridCell canvasGridCellPrefab;
     [SerializeField] private InventoryItemImage inventoryItemImagePrefab;
     [SerializeField] private GameManager gameManager;
+
+#region input
+
+    [SerializeField] private InputActionReference Up;
+    [SerializeField] private InputActionReference Left;
+    [SerializeField] private InputActionReference Right;
+    [SerializeField] private InputActionReference Down;
+    [SerializeField] private InputActionReference RotateRight;
+    [SerializeField] private InputActionReference RotateLeft;
+    [SerializeField] private InputActionReference Grab;
+    [SerializeField] private InputActionReference Drop;
+
+#endregion
 
     private Grid<CanvasGridCell> gridCells;
 
@@ -71,7 +86,7 @@ public class InventoryView : MonoBehaviour
     private void Update()
     {
         //Grabbing and Placing item
-        if (Input.GetKeyDown(KeyCode.Space))
+        if (Grab.action.WasPressedThisFrame())
         {
             if(grabbedItem != null && IsPlacementAvailable())
             {
@@ -87,37 +102,37 @@ public class InventoryView : MonoBehaviour
         {
             DragItem();
 
-            if (Input.GetKeyDown(KeyCode.Q))
+            if (RotateLeft.action.WasPressedThisFrame())
             {
                 RotateGrabbedItem(1);
             }
-            else if (Input.GetKeyDown(KeyCode.E))
+            else if (RotateRight.action.WasPressedThisFrame())
             {
                 RotateGrabbedItem(-1);
             }
-            else if (Input.GetKeyDown(KeyCode.X))
+            else if (Drop.action.WasPressedThisFrame())
             {
                 DropItem();
             }
         }
         else //moving cell selection
         {
-            if (Input.GetKeyDown(KeyCode.W))
+            if (Up.action.WasPressedThisFrame())
             {
                 selectedCell.y = Mathf.Max(0, selectedCell.y - 1);
                 SetSelectedCell();
             }
-            else if (Input.GetKeyDown(KeyCode.S))
+            else if (Down.action.WasPressedThisFrame())
             {
                 selectedCell.y = Mathf.Min(inventory.inventoryGrid.Height - 1, selectedCell.y + 1);
                 SetSelectedCell();
             }
-            else if (Input.GetKeyDown(KeyCode.A))
+            else if (Left.action.WasPressedThisFrame())
             {
                 selectedCell.x = Mathf.Max(0, selectedCell.x - 1);
                 SetSelectedCell();
             }
-            else if (Input.GetKeyDown(KeyCode.D))
+            else if (Right.action.WasPressedThisFrame())
             {
                 selectedCell.x = Mathf.Min(inventory.inventoryGrid.Width - 1, selectedCell.x + 1);
                 SetSelectedCell();

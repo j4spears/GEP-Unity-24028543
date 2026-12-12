@@ -15,7 +15,7 @@ public class GameplayState : GameState
         {
             GameManager.ChangeState(GameManager.PauseState);
         }
-        else if(Input.GetKeyDown(KeyCode.Tab))
+        else if(GameManager.InventoryAction.action.WasPressedThisFrame())
         {
             GameManager.ChangeState(GameManager.InventoryState);
         }

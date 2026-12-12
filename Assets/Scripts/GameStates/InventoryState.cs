@@ -16,7 +16,7 @@ public class InventoryState : GameState
         {
             GameManager.ChangeState(GameManager.PauseState);
         }
-        else if(Input.GetKeyDown(KeyCode.Tab) && GameManager.inventoryPanel.GetComponent<InventoryView>().grabbedItem == null)
+        else if(GameManager.InventoryAction.action.WasPressedThisFrame() && GameManager.inventoryPanel.GetComponent<InventoryView>().grabbedItem == null)
         {
             GameManager.ChangeState(GameManager.GameplayState);
         }

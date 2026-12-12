@@ -1685,6 +1685,14 @@ MonoBehaviour:
   canvasGridCellPrefab: {fileID: 8038801233049196990, guid: 8188517dfd99a4150b0af217ceb28608, type: 3}
   inventoryItemImagePrefab: {fileID: -4348539869187395045, guid: baabe0a55d4de423bbc7b23d87936c82, type: 3}
   gameManager: {fileID: 1524904009}
+  Up: {fileID: -7155433953477308107, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  Left: {fileID: 1042746622034922108, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  Right: {fileID: -7237825122565517720, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  Down: {fileID: -4757041329989609232, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  RotateRight: {fileID: 5717274101850356331, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  RotateLeft: {fileID: -2294553509956432918, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  Grab: {fileID: -1678470106239716559, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  Drop: {fileID: 1082539512179915303, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!1001 &1402827283
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1789,6 +1797,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c9889b19d48841aba5c23497510b062, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  InventoryAction: {fileID: 910379277122891993, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   inventoryPanel: {fileID: 1333167224}
 --- !u!4 &1524904010
 Transform:
