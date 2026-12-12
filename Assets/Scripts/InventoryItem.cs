@@ -7,7 +7,7 @@ public class InventoryItem
     private int currentStackSize = 1;
     private int gridAnchorX;
     private int gridAnchorY;
-    private int rotation;
+    private int rotation = 0;
 
     public void SetAnchor(int x, int y)
     {

@@ -2,14 +2,12 @@ using UnityEngine;
 using System.Collections.Generic;
 using System;
 
-[DefaultExecutionOrder(-100)]
+[DefaultExecutionOrder(-1000)]
 public class Inventory : MonoBehaviour
 {
     [SerializeField] int inventoryWidth = 10;
     [SerializeField] int inventoryHeight = 10;
-    [SerializeField] bool isContainer = false;
 
-    [SerializeField] InventoryItem[] startingItems;
     public List<InventoryItem> items = new List<InventoryItem>();
     public Grid<InventoryItem> inventoryGrid;
     
@@ -42,24 +40,18 @@ public class Inventory : MonoBehaviour
         {
             for (int x = 0; x < inventoryGrid.GetLength(0); x++)
             {   
-                //loop through every rotation of the item
-                for(int n = 0; n < 4; n++)
+                //Take sample of the Inventory grid, starting from current cell, with the same dimensions as the item shape
+                Grid<InventoryItem> inventorySample = TakeInventorySample(x, y, itemData.grid.GetLength(0), itemData.grid.GetLength(1));
+
+                //Compare the sample grid with the item grid, to check for eligibility of placement 
+                if (inventorySample.CompareGrid(itemData.grid))
                 {
-                    Grid<bool?> rotatedItemGrid = itemData.grid.GetGridRotated(n);
-
-                    //Take sample of the Inventory grid, starting from current cell, with the same dimensions as the item shape
-                    Grid<InventoryItem> inventorySample = TakeInventorySample(x, y, rotatedItemGrid.GetLength(0), rotatedItemGrid.GetLength(1));
-
-                    //Compare the sample grid with the item grid, to check for eligibility of placement 
-                    if (inventorySample.CompareGrid(rotatedItemGrid))
-                    {
-                        item.SetRotation(n);
-                        AddToInventoryGrid(item, rotatedItemGrid, x, y);
-                        AddToInventoryList(item);
-                        
-                        return true;
-                    }
+                    AddToInventoryGrid(item, itemData.grid, x, y);
+                    AddToInventoryList(item);
+                    
+                    return true;
                 }
+                
             }
         }
 
@@ -128,12 +120,6 @@ public class Inventory : MonoBehaviour
 
     public void RemoveFromInventoryGrid(InventoryItem item)
     {
-        if (item.GetCurrentStackSize() > 1) 
-        {
-            item.DecrementStackSize();
-            return;
-        }
-
         for (int y = 0; y < inventoryGrid.GetLength(1); y++)
         {
             for (int x = 0; x < inventoryGrid.GetLength(0); x++)

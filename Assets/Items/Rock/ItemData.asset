@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc474daeb3a504c3ebed8a0d4b7290dd, type: 3}
+  m_Name: ItemData
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemName: Rock
+  prefab: {fileID: 299869526856194824, guid: f4bf1f00267b19b4a8174c9b9a311b21, type: 3}
+  itemSprite: {fileID: 21300000, guid: 86ec4dc6c961442c6a963a4735ce06ae, type: 3}
+  grid:
+    width: 1
+    height: 1
+    cellValues: 01
+    cellHasValue: 01
+  maxStackSize: 10

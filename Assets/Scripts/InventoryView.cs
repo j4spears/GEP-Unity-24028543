@@ -11,7 +11,6 @@ public class InventoryView : MonoBehaviour
     [SerializeField] private GameManager gameManager;
 
     private Grid<CanvasGridCell> gridCells;
-    private Grid<CanvasGridCell> chestGridCells;
 
     private Vector2Int selectedCell = new Vector2Int(0, 0);
    
@@ -20,20 +19,15 @@ public class InventoryView : MonoBehaviour
     private List<InventoryItemImage> itemImages = new List<InventoryItemImage>();
 
     private GameObject inventoryGrid;
-    private GameObject chestGrid;
     private GameObject itemLayer;
     private GridLayoutGroup gridLayoutGroup;
-    private GridLayoutGroup chestGridLayoutGroup;
 
-    private bool isChestOpen = false; 
 
     private void Awake()
     {
         inventoryGrid = transform.Find("InventoryGrid").gameObject;
-        chestGrid = transform.Find("ChestGrid").gameObject;
         itemLayer = transform.Find("ItemLayer").gameObject;
         gridLayoutGroup = inventoryGrid.GetComponent<GridLayoutGroup>();
-        chestGridLayoutGroup = chestGrid.GetComponent<GridLayoutGroup>();
         
         //Create gridCells
         int width = inventory.inventoryGrid.Width;
@@ -62,26 +56,6 @@ public class InventoryView : MonoBehaviour
         SetOccupiedCells();
         SetHighlightedCells();
         AddNewItemImages();
-
-        print(isChestOpen);
-    }
-
-    private void OnDisable()
-    {
-        if (grabbedItem != null)
-        {
-            DropItem();
-        }
-
-        if (isChestOpen)
-        {
-            foreach (CanvasGridCell cell in chestGridCells)
-            {
-                Destroy(cell.gameObject);
-            }
-            
-            isChestOpen = false;
-        }
     }
 
     void Start()
@@ -148,11 +122,6 @@ public class InventoryView : MonoBehaviour
                 selectedCell.x = Mathf.Min(inventory.inventoryGrid.Width - 1, selectedCell.x + 1);
                 SetSelectedCell();
             }
-        }
-
-        if(isChestOpen && Input.GetKeyDown(KeyCode.F))
-        {
-            gameManager.ChangeState(gameManager.GameplayState);
         }
     }
 
@@ -288,7 +257,7 @@ public class InventoryView : MonoBehaviour
 
         int width = item.GetItemData().grid.Width;
         int height = item.GetItemData().grid.Height;
-
+        
         switch (item.GetRotation())
         {
             case 1:
@@ -387,21 +356,28 @@ public class InventoryView : MonoBehaviour
     {
         //spawn new world item
         GameObject itemPrefab = grabbedItem.GetItemData().prefab;
-        Instantiate(itemPrefab, new Vector3(0,0,0), Quaternion.identity);
+        Instantiate(itemPrefab, inventory.transform.position, Quaternion.identity);
         
-        //remove inventory item from list and destroy it
-        inventory.RemoveFromInventoryList(grabbedItem);
-        inventory.RemoveFromInventoryGrid(grabbedItem);
-        grabbedItem = null;
-        Destroy(grabbedItemImage.gameObject);
-
-        //remove availability highlighting (player is no longer attempting to place item in grid)
-        for (int x = 0; x < inventory.inventoryGrid.Width; x++)
+        if(grabbedItem.GetCurrentStackSize() > 1)
         {
-            for (int y = 0; y < inventory.inventoryGrid.Height; y++)
+            grabbedItem.DecrementStackSize();
+        }
+        else
+        {
+            //remove inventory item from list and destroy it
+            inventory.RemoveFromInventoryList(grabbedItem);
+            inventory.RemoveFromInventoryGrid(grabbedItem);
+            grabbedItem = null;
+            Destroy(grabbedItemImage.gameObject);
+
+            //remove availability highlighting (player is no longer attempting to place item in grid)
+            for (int x = 0; x < inventory.inventoryGrid.Width; x++)
             {
-                gridCells[x, y].SetAvailable(false);
-                gridCells[x, y].SetUnavailable(false);
+                for (int y = 0; y < inventory.inventoryGrid.Height; y++)
+                {
+                    gridCells[x, y].SetAvailable(false);
+                    gridCells[x, y].SetUnavailable(false);
+                }
             }
         }
     }
@@ -615,14 +591,14 @@ public class InventoryView : MonoBehaviour
         switch (item.GetRotation())
         {
             case 1:
-                cellPosition.y += 100 * item.GetItemData().grid.Height - gridLayoutGroup.cellSize.y;
+                cellPosition.y -= gridLayoutGroup.cellSize.y;
                 break;
             case 2:
-                cellPosition.x -= 100 * item.GetItemData().grid.Width - gridLayoutGroup.cellSize.x;
-                cellPosition.y += 100 * item.GetItemData().grid.Height - gridLayoutGroup.cellSize.y;
+                cellPosition.x += gridLayoutGroup.cellSize.x;
+                cellPosition.y -= gridLayoutGroup.cellSize.y;
                 break;
             case 3:
-                cellPosition.x -= 100 * item.GetItemData().grid.Width - gridLayoutGroup.cellSize.x;
+                cellPosition.x += gridLayoutGroup.cellSize.x;
                 break;
                 
         }
@@ -633,35 +609,6 @@ public class InventoryView : MonoBehaviour
 
         itemImageRectTransform.anchoredPosition = cellPosition;
     }
-
-#endregion
-
-#region Chests
-
-    public void OpenChest(Inventory chestContents)
-    {
-        isChestOpen = true;
-
-        //Create gridCells
-        int width = chestContents.inventoryGrid.Width;
-        int height = chestContents.inventoryGrid.Height;
-
-        chestGridCells = new Grid<CanvasGridCell>(width, height);
-
-        for (int y = 0; y < height; y++)
-        {
-            for (int x = 0; x < width; x++)
-            {
-                CanvasGridCell cell = Instantiate(canvasGridCellPrefab, chestGrid.transform);
-
-                chestGridCells[x, y] = cell;
-                RectTransform rectTransform = cell.GetComponent<RectTransform>();
-                rectTransform.pivot = new Vector2(0, 1);
-            }
-        }
-    }
-
-
 
 #endregion
 

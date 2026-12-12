@@ -20,4 +20,4 @@ MonoBehaviour:
     height: 3
     cellValues: 010000000000000000
     cellHasValue: 010101010000010000
-  maxStackSize: 1
+  maxStackSize: 2
